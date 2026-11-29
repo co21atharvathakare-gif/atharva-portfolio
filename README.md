@@ -1,114 +1,92 @@
-# Atharva's Analyst Hub
+# Atharva Thakare — Portfolio with Web Analytics Tracking
 
-Build a modern, clean, professional personal portfolio website for me.
+A personal portfolio website with click tracking built in, from the code behind each button to the reports in Google Analytics 4.
 
-I am Atharva Thakare, a final-year Bachelor of Engineering student in Artificial Intelligence with experience as a Data Analyst at The Sleep Company from March 2026 to August 2026.
+**Live site:** https://atharva-portfolio-snowy.vercel.app
 
-My professional focus is:
+---
 
-- Product Analytics
+## What this project is
 
-- Data Analytics
+On the surface this is a portfolio. It also has analytics tracking built in: every important click (resume downloads, project links, contact links, navigation) sends a structured event through the **dataLayer → Google Tag Manager → Google Analytics 4** pipeline.
 
-- Web Analytics
+The focus of the project is the instrumentation layer: writing `dataLayer.push()` calls directly in the React code instead of relying on generic GTM click detection.
 
-- A/B Testing
+## Tech stack
 
-- SQL
+| Layer | Tool |
+|---|---|
+| Frontend | React + Vite + TypeScript (UI scaffolded with Lovable) |
+| Hosting | Vercel |
+| Version control | GitHub |
+| Tag management | Google Tag Manager |
+| Analytics | Google Analytics 4 |
 
-- Python
+## How the tracking works
 
-- Power BI
+```
+User clicks a button
+      ↓
+React onClick handler
+      ↓
+window.dataLayer.push({ event, parameters })
+      ↓
+GTM Custom Event trigger + Data Layer Variables
+      ↓
+GA4 Event tag
+      ↓
+GA4 reports / Explore
+```
 
-- Excel
+The website describes what happened, GTM routes the event, and GA4 stores it for analysis.
 
-- GA4
+## Event tracking plan
 
-- Google Tag Manager
+The full tracking plan (events, parameters and purpose) is in [`Portfolio.xlsx`](./Portfolio.xlsx).
 
-IMPORTANT ARCHITECTURE REQUIREMENTS:
+| Event | Parameters | What it tracks |
+|---|---|---|
+| `resume_download` | `button_position` | Resume downloads from the top button, bottom button, or mobile menu |
+| `HB` | — | Mobile hamburger menu opened |
+| `nav_click` | `section`, `button_position` | Which section was selected from mobile navigation |
+| `hero_cta_click` | `button_name` | "View projects" vs "Contact me" |
+| `project_click` | `button_name` | Which project's GitHub link was opened (value = project title) |
+| `contact_click` | `button_name` | Email, LinkedIn or GitHub contact link |
 
-1. Make the main portfolio a single-page website with sections rather than separate pages.
+### Example push
 
-2. The sections should be:
+```js
+window.dataLayer.push({
+  event: "resume_download",
+  button_position: "top"
+});
+```
 
-- Home / Hero
+### Reusable by design
 
-- About
+Projects are rendered through a shared `ProjectCard` component that sends `project_click` with the project's title. Adding a new project to the project data tracks it automatically, with no new code, GTM trigger or GA4 tag needed.
 
-- Experience
+## QA process
 
-- Projects
+Every event went through the same checks:
 
-- Skills
+1. Add `dataLayer.push()` in the code
+2. Verify the push in the browser console
+3. Create the GTM trigger, variables and GA4 event tag
+4. Test in GTM Preview / Debug mode
+5. Publish the GTM container and deploy to Vercel
+6. Confirm the event on the live site in GA4 Realtime
 
-- Education
+## Run locally
 
-- Resume
-
-- Contact
-
-3. The Projects section MUST be data-driven and reusable.
-
-Do NOT hard-code individual project cards directly into the page layout.
-
-Create a reusable project data structure/component so that I can add new projects in the future by adding project information without redesigning the website.
-
-Each project should support:
-
-- title
-
-- short description
-
-- detailed description
-
-- technologies
-
-- category
-
-- GitHub URL
-
-- live demo URL
-
-- project image/screenshot
-
-- key results
-
-- case study URL/page
-
-4. Design the project cards so that they can automatically display any number of projects.
-
-5. The architecture should allow individual project case-study pages to be added later without redesigning the main portfolio.
-
-6. Make the website responsive for desktop, tablet and mobile.
-
-7. Keep the design professional, minimal and recruiter-friendly. Avoid excessive animations, gradients, glowing effects, or overly flashy designs.
-
-8. The website should feel like a portfolio for a Product/Data Analyst rather than a generic developer portfolio.
-
-9. Keep the code clean and component-based so I can maintain and extend it later.
-
-10. Do NOT implement Google Analytics or Google Tag Manager yet. I will add analytics tracking after the initial website is complete.
-
-For now, focus on creating the website structure, reusable components and visual design.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4e767534-d784-4a2a-a022-f4ce4469d3b4).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
+```bash
+git clone https://github.com/co21atharvathakare-gif/atharva-portfolio.git
+cd atharva-portfolio
 npm i
 npm run dev
 ```
+
+## Contact
+
+- LinkedIn: [atharva-thakare1207](https://www.linkedin.com/in/atharva-thakare1207)
+- Email: co21atharvathakare@gmail.com
